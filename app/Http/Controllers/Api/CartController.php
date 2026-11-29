@@ -85,31 +85,37 @@ class CartController extends Controller
             'quantity' => ['required', 'integer', 'min:1'],
         ]);
 
-        $cart = $request->user()->cart()->firstOrFail();
+        return DB::transaction(function () use ($request, $item, $data): JsonResponse {
+            $user = User::whereKey($request->user()->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        $cartItem = $cart->items()
-            ->with('product')
-            ->findOrFail($item);
+            $cart = $user->cart()->firstOrFail();
 
-        if (! $cartItem->product->is_active) {
+            $cartItem = $cart->items()
+                ->with('product')
+                ->findOrFail($item);
+
+            if (! $cartItem->product->is_active) {
+                return response()->json([
+                    'message' => 'This product is not available.',
+                ], 422);
+            }
+
+            if ($data['quantity'] > $cartItem->product->stock_quantity) {
+                return response()->json([
+                    'message' => 'Not enough stock available.',
+                ], 422);
+            }
+
+            $cartItem->quantity = $data['quantity'];
+            $cartItem->save();
+
             return response()->json([
-                'message' => 'This product is not available.',
-            ], 422);
-        }
-
-        if ($data['quantity'] > $cartItem->product->stock_quantity) {
-            return response()->json([
-                'message' => 'Not enough stock available.',
-            ], 422);
-        }
-
-        $cartItem->quantity = $data['quantity'];
-        $cartItem->save();
-
-        return response()->json([
-            'message' => 'Cart item updated successfully.',
-            'data' => $cartItem->load('product'),
-        ]);
+                'message' => 'Cart item updated successfully.',
+                'data' => $cartItem->load('product'),
+            ]);
+        });
     }
 
     public function removeItem(Request $request, int $item): JsonResponse
