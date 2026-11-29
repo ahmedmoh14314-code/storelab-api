@@ -17,4 +17,11 @@ class Order extends Model
     {
         return $this->hasMany(OrderItem::class);
     }
+
+    protected $fillable = [
+        'total_amount',
+        'shipping_name',
+        'shipping_phone',
+        'shipping_address',
+    ];
 }

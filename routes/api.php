@@ -3,6 +3,8 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\CheckoutController;
+use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\ProductController;
 use Illuminate\Http\Request;
@@ -56,3 +58,18 @@ Route::patch('/cart/items/{item}', [CartController::class, 'updateItem'])
 
 Route::delete('/cart/items/{item}', [CartController::class, 'removeItem'])
     ->middleware('auth:sanctum');
+
+Route::post('/checkout', [CheckoutController::class, 'store'])
+    ->middleware('auth:sanctum');
+
+Route::get('/orders', [OrderController::class, 'index'])
+    ->middleware('auth:sanctum');
+
+Route::get('/orders/{order}', [OrderController::class, 'show'])
+    ->middleware('auth:sanctum');
+
+Route::patch('/admin/orders/{order}/status', [OrderController::class, 'updateStatus'])
+    ->middleware(['auth:sanctum', 'can:manage-orders']);
+
+Route::get('/admin/orders', [OrderController::class, 'adminIndex'])
+        ->middleware(['auth:sanctum', 'can:manage-orders']);

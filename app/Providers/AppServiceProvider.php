@@ -39,5 +39,8 @@ class AppServiceProvider extends ServiceProvider
             return $user->role === 'admin';
         });
 
+        Gate::define('manage-orders', function (User $user): bool {
+            return $user->role === 'admin';
+        });
     }
 }
