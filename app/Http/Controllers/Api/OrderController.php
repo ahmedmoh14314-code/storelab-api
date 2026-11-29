@@ -50,7 +50,8 @@ class OrderController extends Controller
             'shipped' => 'delivered',
         ];
 
-        $nextStatus = $allowedTransitions[$order->status] ?? null;
+        $currentStatus = $order->status;
+        $nextStatus = $allowedTransitions[$currentStatus] ?? null;
 
         if ($nextStatus !== $data['status']) {
             return response()->json([
@@ -58,8 +59,20 @@ class OrderController extends Controller
             ], 422);
         }
 
-        $order->status = $data['status'];
-        $order->save();
+        $updated = Order::query()
+            ->whereKey($order->id)
+            ->where('status', $currentStatus)
+            ->update([
+                'status' => $data['status'],
+            ]);
+
+        if ($updated !== 1) {
+            return response()->json([
+                'message' => 'Order status has changed. Please refresh and retry.',
+            ], 409);
+        }
+
+        $order->refresh();
 
         return response()->json([
             'message' => 'Order status updated successfully.',
