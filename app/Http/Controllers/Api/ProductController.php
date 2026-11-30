@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
@@ -39,7 +40,16 @@ class ProductController extends Controller
             'price' => ['required', 'numeric', 'gt:0', 'decimal:0,2', 'max:99999999.99'],
             'stock_quantity' => ['required', 'integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
+
+        if ($request->hasFile('image')) {
+            $data['image_path'] = $request->file('image')
+                ->store('products', 'public');
+        }
+
+        unset($data['image']);
+
         $product = Product::create($data);
 
         return response()->json([
@@ -56,7 +66,18 @@ class ProductController extends Controller
             'price' => ['sometimes', 'required', 'numeric', 'gt:0', 'decimal:0,2', 'max:99999999.99'],
             'stock_quantity' => ['sometimes', 'required', 'integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
+            'image' => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
+        if ($request->hasFile('image')) {
+            if ($product->image_path) {
+                Storage::disk('public')->delete($product->image_path);
+            }
+
+            $data['image_path'] = $request->file('image')
+                ->store('products', 'public');
+        }
+
+        unset($data['image']);
 
         $product->update($data);
 

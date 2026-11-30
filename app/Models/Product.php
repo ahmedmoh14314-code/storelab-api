@@ -24,5 +24,15 @@ class Product extends Model
         'price',
         'stock_quantity',
         'is_active',
+        'image_path',
     ];
+
+    protected $appends = ['image_url'];
+
+    public function getImageUrlAttribute(): ?string
+    {
+        return $this->image_path
+            ? asset('storage/'.$this->image_path)
+            : null;
+    }
 }
