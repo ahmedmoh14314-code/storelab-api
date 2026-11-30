@@ -72,4 +72,4 @@ Route::patch('/admin/orders/{order}/status', [OrderController::class, 'updateSta
     ->middleware(['auth:sanctum', 'can:manage-orders']);
 
 Route::get('/admin/orders', [OrderController::class, 'adminIndex'])
-        ->middleware(['auth:sanctum', 'can:manage-orders']);
+    ->middleware(['auth:sanctum', 'can:manage-orders']);
