@@ -1,0 +1,281 @@
+{
+  "categories": [
+    "Audio",
+    "Wearables",
+    "Footwear",
+    "Accessories",
+    "Home",
+    "Tech"
+  ],
+  "products": [
+    {
+      "name": "Aurora Wireless Headphones",
+      "description": "Over-ear wireless headphones with active noise cancelling, 40-hour battery life and soft memory-foam cushions for all-day listening.",
+      "price": 149.0,
+      "stock_quantity": 24,
+      "is_active": true,
+      "image": "aurora-wireless-headphones.jpg",
+      "categories": [
+        "Audio",
+        "Tech"
+      ]
+    },
+    {
+      "name": "Classic Minimal Watch",
+      "description": "A clean, timeless watch with a stainless steel case, sapphire-coated glass and a genuine leather strap.",
+      "price": 129.0,
+      "stock_quantity": 12,
+      "is_active": true,
+      "image": "classic-minimal-watch.jpg",
+      "categories": [
+        "Wearables"
+      ]
+    },
+    {
+      "name": "Velocity Running Sneakers",
+      "description": "Lightweight running sneakers with a responsive foam sole and breathable mesh upper.",
+      "price": 99.0,
+      "stock_quantity": 3,
+      "is_active": true,
+      "image": "velocity-running-sneakers.jpg",
+      "categories": [
+        "Footwear"
+      ]
+    },
+    {
+      "name": "Instant Film Camera",
+      "description": "Capture moments and print them instantly. Built-in flash, selfie mirror and easy point-and-shoot controls.",
+      "price": 89.0,
+      "stock_quantity": 0,
+      "is_active": true,
+      "image": "instant-film-camera.jpg",
+      "categories": [
+        "Tech"
+      ]
+    },
+    {
+      "name": "Horizon Sunglasses",
+      "description": "Polarized lenses with UV400 protection in a lightweight acetate frame.",
+      "price": 59.0,
+      "stock_quantity": 40,
+      "is_active": true,
+      "image": "horizon-sunglasses.jpg",
+      "categories": [
+        "Accessories"
+      ]
+    },
+    {
+      "name": "Pulse Smartwatch",
+      "description": "Track workouts, sleep and heart rate. Water resistant up to 50m with a 7-day battery.",
+      "price": 199.0,
+      "stock_quantity": 15,
+      "is_active": true,
+      "image": "pulse-smartwatch.jpg",
+      "categories": [
+        "Wearables",
+        "Tech"
+      ]
+    },
+    {
+      "name": "Studio Laptop 14\"",
+      "description": "A thin and powerful 14-inch laptop with a brilliant display, all-day battery and a silent fanless design.",
+      "price": 1199.0,
+      "stock_quantity": 7,
+      "is_active": true,
+      "image": "studio-laptop-14.jpg",
+      "categories": [
+        "Tech"
+      ]
+    },
+    {
+      "name": "Bass Pro Headphones",
+      "description": "Deep, punchy bass with a foldable design and a detachable cable for wired listening.",
+      "price": 119.0,
+      "stock_quantity": 18,
+      "is_active": true,
+      "image": "bass-pro-headphones.jpg",
+      "categories": [
+        "Audio"
+      ]
+    },
+    {
+      "name": "Daily Care Skincare Set",
+      "description": "A gentle three-step routine: cleanser, serum and moisturizer, made with natural ingredients.",
+      "price": 45.0,
+      "stock_quantity": 60,
+      "is_active": true,
+      "image": "daily-care-skincare-set.jpg",
+      "categories": [
+        "Accessories"
+      ]
+    },
+    {
+      "name": "Urban Commuter Backpack",
+      "description": "Water-resistant backpack with a padded laptop sleeve, hidden pockets and comfortable straps.",
+      "price": 79.0,
+      "stock_quantity": 21,
+      "is_active": true,
+      "image": "urban-commuter-backpack.jpg",
+      "categories": [
+        "Accessories"
+      ]
+    },
+    {
+      "name": "Lounge Fabric Sofa",
+      "description": "A modern three-seater sofa with deep cushions and durable, easy-clean fabric.",
+      "price": 649.0,
+      "stock_quantity": 4,
+      "is_active": true,
+      "image": "lounge-fabric-sofa.jpg",
+      "categories": [
+        "Home"
+      ]
+    },
+    {
+      "name": "Accent Armchair",
+      "description": "A cozy accent chair that brings warmth and style to any living room or reading corner.",
+      "price": 289.0,
+      "stock_quantity": 8,
+      "is_active": true,
+      "image": "accent-armchair.jpg",
+      "categories": [
+        "Home"
+      ]
+    },
+    {
+      "name": "Pulse True Wireless Earbuds",
+      "description": "Compact earbuds with punchy sound, a pocket-size charging case and up to 24 hours of total listening time.",
+      "price": 79.0,
+      "stock_quantity": 35,
+      "is_active": true,
+      "image": "pulse-true-wireless-earbuds.jpg",
+      "categories": [
+        "Audio",
+        "Tech"
+      ]
+    },
+    {
+      "name": "Slim Wireless Keyboard",
+      "description": "Low-profile aluminium keyboard with quiet scissor keys and multi-device Bluetooth pairing.",
+      "price": 69.0,
+      "stock_quantity": 25,
+      "is_active": true,
+      "image": "slim-wireless-keyboard.jpg",
+      "categories": [
+        "Tech"
+      ]
+    },
+    {
+      "name": "Nova X Smartphone",
+      "description": "6.1\" edge-to-edge display, all-day battery and a dual camera that shines in low light.",
+      "price": 799.0,
+      "stock_quantity": 10,
+      "is_active": true,
+      "image": "nova-x-smartphone.jpg",
+      "categories": [
+        "Tech"
+      ]
+    },
+    {
+      "name": "Fit Active Smartwatch",
+      "description": "Track workouts, heart rate and sleep with a bright always-on display and 5-day battery.",
+      "price": 249.0,
+      "stock_quantity": 14,
+      "is_active": true,
+      "image": "fit-active-smartwatch.jpg",
+      "categories": [
+        "Wearables",
+        "Tech"
+      ]
+    },
+    {
+      "name": "Heritage Leather Watch",
+      "description": "Timeless 40 mm dial with a genuine leather strap, sapphire-coated glass and Japanese movement.",
+      "price": 159.0,
+      "stock_quantity": 9,
+      "is_active": true,
+      "image": "heritage-leather-watch.jpg",
+      "categories": [
+        "Wearables",
+        "Accessories"
+      ]
+    },
+    {
+      "name": "Trail Suede Sneakers",
+      "description": "Rugged suede upper, cushioned midsole and a grippy outsole built for city streets and weekend trails.",
+      "price": 119.0,
+      "stock_quantity": 16,
+      "is_active": true,
+      "image": "trail-suede-sneakers.jpg",
+      "categories": [
+        "Footwear"
+      ]
+    },
+    {
+      "name": "Pastel Court Sneakers",
+      "description": "Playful pastel panels on a classic court silhouette with a soft foam footbed for all-day comfort.",
+      "price": 109.0,
+      "stock_quantity": 20,
+      "is_active": true,
+      "image": "pastel-court-sneakers.jpg",
+      "categories": [
+        "Footwear"
+      ]
+    },
+    {
+      "name": "Street Knit Sneakers",
+      "description": "Breathable knit upper and a featherlight sole that keeps up from the morning commute to late nights.",
+      "price": 95.0,
+      "stock_quantity": 2,
+      "is_active": true,
+      "image": "street-knit-sneakers.jpg",
+      "categories": [
+        "Footwear"
+      ]
+    },
+    {
+      "name": "Leather Bifold Wallet",
+      "description": "Hand-stitched full-grain leather wallet with six card slots and RFID protection.",
+      "price": 39.0,
+      "stock_quantity": 50,
+      "is_active": true,
+      "image": "leather-bifold-wallet.jpg",
+      "categories": [
+        "Accessories"
+      ]
+    },
+    {
+      "name": "Nordic Desk Lamp",
+      "description": "Adjustable steel desk lamp with a matte finish and warm, eye-friendly light.",
+      "price": 54.0,
+      "stock_quantity": 18,
+      "is_active": true,
+      "image": "nordic-desk-lamp.jpg",
+      "categories": [
+        "Home"
+      ]
+    },
+    {
+      "name": "Ceramic Coffee Mug",
+      "description": "Hand-glazed 350 ml stoneware mug that keeps your coffee warm and your desk stylish.",
+      "price": 18.0,
+      "stock_quantity": 80,
+      "is_active": true,
+      "image": "ceramic-coffee-mug.jpg",
+      "categories": [
+        "Home"
+      ]
+    },
+    {
+      "name": "Oak Bar Stool",
+      "description": "Solid oak bar stool with a smooth seat and a sturdy footrest, finished in natural oil.",
+      "price": 89.0,
+      "stock_quantity": 6,
+      "is_active": true,
+      "image": "oak-bar-stool.jpg",
+      "categories": [
+        "Home"
+      ]
+    }
+  ]
+}

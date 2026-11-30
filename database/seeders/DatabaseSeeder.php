@@ -11,15 +11,22 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database.
+     * Seed the application's database with demo accounts and the store catalog.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $this->demoUser('Store Admin', 'admin@storelab.test', 'admin');
+        $this->demoUser('Demo Customer', 'customer@storelab.test', 'customer');
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $this->call(CatalogSeeder::class);
+    }
+
+    private function demoUser(string $name, string $email, string $role): void
+    {
+        $user = User::firstOrNew(['email' => $email]);
+        $user->name = $name;
+        $user->password = 'password';
+        $user->role = $role;
+        $user->save();
     }
 }
