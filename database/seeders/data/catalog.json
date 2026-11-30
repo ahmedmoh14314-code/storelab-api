@@ -1,5 +1,7 @@
 {
   "categories": [
+    "Electronics",
+    "Gaming Accessories",
     "Audio",
     "Wearables",
     "Footwear",
@@ -275,6 +277,147 @@
       "image": "oak-bar-stool.jpg",
       "categories": [
         "Home"
+      ]
+    },
+    {
+      "name": "Sky Pro Camera Drone",
+      "description": "Foldable 4K camera drone with 3-axis gimbal, 30-minute flight time and one-tap return home.",
+      "price": 549.0,
+      "stock_quantity": 6,
+      "is_active": true,
+      "image": "sky-pro-camera-drone.jpg",
+      "categories": [
+        "Electronics",
+        "Tech"
+      ]
+    },
+    {
+      "name": "Canvas Pro Tablet 11\"",
+      "description": "11-inch edge-to-edge display, stylus support and all-day battery for sketching, notes and streaming.",
+      "price": 599.0,
+      "stock_quantity": 9,
+      "is_active": true,
+      "image": "canvas-pro-tablet-11.jpg",
+      "categories": [
+        "Electronics",
+        "Tech"
+      ]
+    },
+    {
+      "name": "Home Smart Speaker",
+      "description": "Room-filling 360° sound with a built-in voice assistant to play music and control your smart home.",
+      "price": 89.0,
+      "stock_quantity": 30,
+      "is_active": true,
+      "image": "home-smart-speaker.jpg",
+      "categories": [
+        "Electronics",
+        "Audio",
+        "Home"
+      ]
+    },
+    {
+      "name": "Studio ANC Headphones",
+      "description": "Adaptive noise cancelling, plush memory-foam ear cushions and 30 hours of wireless playback.",
+      "price": 229.0,
+      "stock_quantity": 12,
+      "is_active": true,
+      "image": "studio-anc-headphones.jpg",
+      "categories": [
+        "Electronics",
+        "Audio"
+      ]
+    },
+    {
+      "name": "Wireless Comfort Mouse",
+      "description": "Ergonomic wireless mouse with silent clicks, a precise sensor and 12 months of battery life.",
+      "price": 29.0,
+      "stock_quantity": 45,
+      "is_active": true,
+      "image": "wireless-comfort-mouse.jpg",
+      "categories": [
+        "Electronics"
+      ]
+    },
+    {
+      "name": "Pro Wireless Controller",
+      "description": "Responsive sticks, haptic feedback and a 40-hour battery for long gaming sessions on PC and console.",
+      "price": 59.0,
+      "stock_quantity": 25,
+      "is_active": true,
+      "image": "pro-wireless-controller.jpg",
+      "categories": [
+        "Gaming Accessories"
+      ]
+    },
+    {
+      "name": "Neon Edition Controller",
+      "description": "Limited neon-finish wireless controller with textured grips and remappable back buttons.",
+      "price": 69.0,
+      "stock_quantity": 8,
+      "is_active": true,
+      "image": "neon-edition-controller.jpg",
+      "categories": [
+        "Gaming Accessories"
+      ]
+    },
+    {
+      "name": "Stealth Gaming Mouse",
+      "description": "Ultra-light 58 g gaming mouse with a 26K DPI sensor and lag-free 2.4 GHz wireless.",
+      "price": 49.0,
+      "stock_quantity": 20,
+      "is_active": true,
+      "image": "stealth-gaming-mouse.jpg",
+      "categories": [
+        "Electronics",
+        "Gaming Accessories"
+      ]
+    },
+    {
+      "name": "Retro Mechanical Keyboard",
+      "description": "Hot-swappable mechanical keyboard with tactile switches and colourful retro PBT keycaps.",
+      "price": 129.0,
+      "stock_quantity": 10,
+      "is_active": true,
+      "image": "retro-mechanical-keyboard.jpg",
+      "categories": [
+        "Gaming Accessories"
+      ]
+    },
+    {
+      "name": "Surround Gaming Headset",
+      "description": "7.1 surround sound, a detachable noise-cancelling mic and cooling ear cushions for marathon sessions.",
+      "price": 99.0,
+      "stock_quantity": 15,
+      "is_active": true,
+      "image": "surround-gaming-headset.jpg",
+      "categories": [
+        "Gaming Accessories",
+        "Audio"
+      ]
+    },
+    {
+      "name": "Immersive VR Headset",
+      "description": "All-in-one VR headset with high-resolution displays, inside-out tracking and touch controllers.",
+      "price": 399.0,
+      "stock_quantity": 5,
+      "is_active": true,
+      "image": "immersive-vr-headset.jpg",
+      "categories": [
+        "Electronics",
+        "Gaming Accessories"
+      ]
+    },
+    {
+      "name": "Next-Gen Game Console",
+      "description": "Lightning-fast SSD loading, 4K gaming at up to 120 fps and a wireless controller in the box.",
+      "price": 499.0,
+      "stock_quantity": 4,
+      "is_active": true,
+      "image": "next-gen-game-console.jpg",
+      "categories": [
+        "Electronics",
+        "Gaming Accessories"
       ]
     }
   ]

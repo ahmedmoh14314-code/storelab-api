@@ -8,7 +8,7 @@ I built StoreLab as a hands-on project to practice backend development with Lara
 
 - **Authentication:** Registration, login, logout, and password reset using Laravel Sanctum.
 - **Products & Categories:** Browse products and manage the catalog, including product image uploads, with admin permissions.
-- **Demo data:** A seeder that fills the store with 24 products, 6 categories and demo accounts.
+- **Demo data:** A seeder that fills the store with 36 products, 8 categories and demo accounts.
 - **Shopping Cart:** Add, update, and remove products from the cart.
 - **Checkout:** Stock validation, order creation, and inventory updates using database transactions.
 - **Orders:** Customers can track their orders, while admins can manage order statuses.
@@ -47,7 +47,7 @@ Protected endpoints require a Bearer token.
 
 ### Demo data
 
-`php artisan migrate --seed` runs `CatalogSeeder`, which loads 24 products in 6 categories from
+`php artisan migrate --seed` runs `CatalogSeeder`, which loads 36 products in 8 categories from
 `database/seeders/data/catalog.json` and copies their photos from `database/seeders/data/products/`
 to the public disk. The seeder can be run again safely; it updates existing products instead of duplicating them.
 
