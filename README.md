@@ -2,7 +2,7 @@
 
 A small e-commerce REST API built with Laravel 13 and MySQL.
 
-I built StoreLab as a hands-on project to practice backend development with Laravel. The idea was to keep things simple: build the core of an online store, understand how the different parts work together, and handle common problems around authentication, orders, and inventory.
+It covers the core of an online store: token authentication, a product catalogue with admin permissions, a cart, and a checkout that checks stock and updates inventory inside a database transaction. The React storefront and admin panel live in [storelab-frontend](https://github.com/ahmedmoh14314-code/storelab-frontend).
 
 ## Features
 
