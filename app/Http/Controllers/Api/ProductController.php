@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Products\StoreProductRequest;
+use App\Http\Requests\Products\SyncProductCategoriesRequest;
+use App\Http\Requests\Products\UpdateProductRequest;
 use App\Models\Product;
+use App\Services\Products\ProductService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
@@ -32,25 +34,18 @@ class ProductController extends Controller
         ]);
     }
 
-    public function store(Request $request): JsonResponse
-    {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'price' => ['required', 'numeric', 'gt:0', 'decimal:0,2', 'max:99999999.99'],
-            'stock_quantity' => ['required', 'integer', 'min:0'],
-            'is_active' => ['sometimes', 'boolean'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-        ]);
+    public function store(
+        StoreProductRequest $request,
+        ProductService $productService
+    ): JsonResponse {
+        $data = $request->validated();
 
-        if ($request->hasFile('image')) {
-            $data['image_path'] = $request->file('image')
-                ->store('products', 'public');
-        }
-
-        unset($data['image']);
-
-        $product = Product::create($data);
+        $product = $productService->create(
+            $data,
+            $request->hasFile('image')
+                ? $request->file('image')
+                : null
+        );
 
         return response()->json([
             'message' => 'Product created successfully',
@@ -58,28 +53,21 @@ class ProductController extends Controller
         ], 201);
     }
 
-    public function update(Request $request, Product $product): JsonResponse
-    {
-        $data = $request->validate([
-            'name' => ['sometimes', 'required', 'string', 'max:255'],
-            'description' => ['sometimes', 'nullable', 'string'],
-            'price' => ['sometimes', 'required', 'numeric', 'gt:0', 'decimal:0,2', 'max:99999999.99'],
-            'stock_quantity' => ['sometimes', 'required', 'integer', 'min:0'],
-            'is_active' => ['sometimes', 'boolean'],
-            'image' => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-        ]);
-        if ($request->hasFile('image')) {
-            if ($product->image_path) {
-                Storage::disk('public')->delete($product->image_path);
-            }
+    public function update(
+        UpdateProductRequest $request,
+        Product $product,
+        ProductService $productService
+    ): JsonResponse {
 
-            $data['image_path'] = $request->file('image')
-                ->store('products', 'public');
-        }
+        $data = $request->validated();
 
-        unset($data['image']);
-
-        $product->update($data);
+        $productService->update(
+            $product,
+            $data,
+            $request->hasFile('image')
+                ? $request->file('image')
+                : null
+        );
 
         return response()->json([
             'message' => 'Product updated successfully',
@@ -87,18 +75,21 @@ class ProductController extends Controller
         ]);
     }
 
-    public function syncCategories(Request $request, Product $product): JsonResponse
-    {
-        $data = $request->validate([
-            'category_ids' => ['present', 'array'],
-            'category_ids.*' => ['integer', 'distinct', 'exists:categories,id'],
-        ]);
+    public function syncCategories(
+        SyncProductCategoriesRequest $request,
+        Product $product,
+        ProductService $productService
+    ): JsonResponse {
+        $data = $request->validated();
 
-        $product->categories()->sync($data['category_ids']);
+        $product = $productService->syncCategories(
+            $product,
+            $data['category_ids']
+        );
 
         return response()->json([
             'message' => 'Product categories updated successfully',
-            'data' => $product->load('categories'),
+            'data' => $product,
         ]);
     }
 }

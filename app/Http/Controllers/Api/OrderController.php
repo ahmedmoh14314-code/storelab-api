@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Services\Orders\OrderService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -44,35 +45,22 @@ class OrderController extends Controller
             ],
         ]);
 
-        $allowedTransitions = [
-            'pending' => 'processing',
-            'processing' => 'shipped',
-            'shipped' => 'delivered',
-        ];
+        $result = app(OrderService::class)->updateStatus(
+            $order,
+            $data['status']
+        );
 
-        $currentStatus = $order->status;
-        $nextStatus = $allowedTransitions[$currentStatus] ?? null;
-
-        if ($nextStatus !== $data['status']) {
+        if ($result === 'invalid_transition') {
             return response()->json([
                 'message' => 'Invalid order status transition.',
             ], 422);
         }
 
-        $updated = Order::query()
-            ->whereKey($order->id)
-            ->where('status', $currentStatus)
-            ->update([
-                'status' => $data['status'],
-            ]);
-
-        if ($updated !== 1) {
+        if ($result === 'conflict') {
             return response()->json([
                 'message' => 'Order status has changed. Please refresh and retry.',
             ], 409);
         }
-
-        $order->refresh();
 
         return response()->json([
             'message' => 'Order status updated successfully.',
