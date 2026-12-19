@@ -16,7 +16,7 @@ It covers the core of an online store: token authentication, a product catalogue
 
 ## Tech Stack
 
-PHP 8.3+ · Laravel 13 · MySQL · Laravel Sanctum · PHPUnit
+PHP 8.4.1+ · Laravel 13 · MySQL · Laravel Sanctum · PHPUnit
 
 ## Getting Started
 
