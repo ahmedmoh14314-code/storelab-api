@@ -1,0 +1,98 @@
+name: storelab
+
+services:
+  # Nginx: the only service published to the host.
+  web:
+    build:
+      context: .
+      target: web
+    image: storelab-web:local
+    ports:
+      - "8080:80"
+    volumes:
+      - storage-public:/var/www/html/storage/app/public:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - storelab
+
+  # Laravel on PHP-FPM.
+  app:
+    build:
+      context: .
+      target: app
+    image: storelab-app:local
+    env_file:
+      - .env.docker
+      - .env.docker.db
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: "3306"
+    volumes:
+      - storage-public:/var/www/html/storage/app/public
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - storelab
+
+  # MySQL 8.4 LTS. Not published to the host; reachable only inside the network.
+  mysql:
+    image: mysql:8.4
+    # Database credentials only: Laravel settings such as APP_KEY never reach MySQL.
+    env_file: .env.docker.db
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      # Root may log in only from inside the mysql container, never over the network.
+      MYSQL_ROOT_HOST: localhost
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Logs in over TCP as the app user: healthy only once init has finished and the user works.
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$DB_PASSWORD\" mysql -h 127.0.0.1 -u\"$$DB_USERNAME\" -e 'SELECT 1' \"$$DB_DATABASE\" > /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    restart: unless-stopped
+    networks:
+      - storelab
+
+  # PHPUnit runner (only with: docker compose --profile test run --rm test).
+  test:
+    profiles: ["test"]
+    build:
+      context: .
+      target: test
+    image: storelab-test:local
+    env_file:
+      - .env.docker
+      - .env.docker.db
+    environment:
+      APP_ENV: testing
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      BCRYPT_ROUNDS: "4"
+      BROADCAST_CONNECTION: "null"
+      CACHE_STORE: array
+      MAIL_MAILER: array
+      QUEUE_CONNECTION: sync
+      SESSION_DRIVER: array
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - storelab
+
+volumes:
+  mysql-data:
+  storage-public:
+
+networks:
+  storelab:

@@ -38,6 +38,52 @@ The API runs locally at `http://127.0.0.1:8000/api`.
 
 Protected endpoints require a Bearer token.
 
+## Running with Docker
+
+The Docker setup runs StoreLab with **Nginx → PHP-FPM 8.4 → MySQL 8.4**. It needs only Docker Desktop
+(no local PHP or MySQL).
+
+| Service | Role |
+| --- | --- |
+| `web` | Nginx, published at `http://localhost:8080` |
+| `app` | Laravel on PHP-FPM (production dependencies, OPcache) |
+| `mysql` | MySQL 8.4, internal only, data kept in the `mysql-data` volume |
+| `test` | PHPUnit runner, started only on demand |
+
+1. Create the two Docker environment files and fill in the secrets (both are git-ignored):
+   ```bash
+   cp .env.docker.example .env.docker          # Laravel settings (app and test only)
+   cp .env.docker.db.example .env.docker.db    # database credentials (the only file MySQL receives)
+   docker compose build app
+   docker compose run --rm --no-deps app php artisan key:generate --show   # paste into APP_KEY in .env.docker
+   ```
+   In `.env.docker.db`, replace both `change-me` passwords with letters and digits only.
+2. Start the stack. Pending migrations run automatically:
+   ```bash
+   docker compose up -d --build --wait
+   ```
+3. Load the demo store (safe to repeat):
+   ```bash
+   docker compose exec app php artisan db:seed --force
+   ```
+
+The API is at `http://localhost:8080/api`, and the health check is at `http://localhost:8080/up`.
+
+| Task | Command |
+| --- | --- |
+| Status | `docker compose ps` |
+| Logs | `docker compose logs -f app web` |
+| Artisan | `docker compose exec app php artisan <command>` |
+| Tests | `docker compose --profile test run --rm test` |
+| Stop (keeps data) | `docker compose down` |
+
+On first start MySQL creates two databases, each with its own user: `storelab` for the app and
+`storelab_test` for tests. The test runner refuses to run against the app database.
+`docker compose down -v` **deletes** the database and uploaded images.
+
+`AUTO_MIGRATE=true` suits this single-container setup. When several app containers run at once,
+set it to `false` and run `php artisan migrate --force` once per release, after taking a database backup.
+
 ### Demo accounts
 
 | Role | Email | Password |

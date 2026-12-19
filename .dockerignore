@@ -1,0 +1,33 @@
+# Secrets and local environment files never enter the image
+.env
+.env.*
+
+# Version control, editors and OS files
+.git
+.github
+.idea
+.vscode
+.fleet
+.zed
+.phpactor.json
+.DS_Store
+Thumbs.db
+
+# Dependencies are installed inside the image
+vendor
+node_modules
+
+# Runtime state is recreated inside the container
+storage
+bootstrap/cache/*.php
+bootstrap/cache/*.tmp
+public/storage
+public/hot
+.phpunit.cache
+.phpunit.result.cache
+*.log
+
+# Docker files themselves
+Dockerfile
+.dockerignore
+compose.yaml
