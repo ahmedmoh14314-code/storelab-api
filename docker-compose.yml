@@ -82,6 +82,20 @@ services:
     networks:
       - storelab
 
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - storelab
+
   # PHPUnit runner (only with: docker compose --profile test run --rm test).
   test:
     profiles: ["test"]
@@ -112,6 +126,7 @@ services:
 volumes:
   mysql-data:
   storage-public:
+  prometheus-data:
 
 networks:
   storelab:
