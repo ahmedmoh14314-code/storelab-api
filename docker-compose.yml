@@ -96,6 +96,31 @@ services:
     networks:
       - storelab
 
+  # Grafana OSS: dashboards on top of Prometheus. Data source and dashboard are provisioned from files.
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    env_file:
+      # Admin login; optional so CI can run without it (Grafana then uses admin/admin and asks to change it).
+      - path: .env.docker.grafana
+        required: false
+    environment:
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/storelab-api.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+    networks:
+      - storelab
+
   # PHPUnit runner (only with: docker compose --profile test run --rm test).
   test:
     profiles: ["test"]
@@ -127,6 +152,7 @@ volumes:
   mysql-data:
   storage-public:
   prometheus-data:
+  grafana-data:
 
 networks:
   storelab:

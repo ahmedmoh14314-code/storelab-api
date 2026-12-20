@@ -25,3 +25,4 @@ Homestead.yaml
 Thumbs.db
 .env.docker
 .env.docker.db
+.env.docker.grafana
