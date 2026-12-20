@@ -31,10 +31,15 @@ services:
       DB_CONNECTION: mysql
       DB_HOST: mysql
       DB_PORT: "3306"
+      REDIS_CLIENT: phpredis
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
     volumes:
       - storage-public:/var/www/html/storage/app/public
     depends_on:
       mysql:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     restart: unless-stopped
     networks:
@@ -59,6 +64,20 @@ services:
       timeout: 5s
       retries: 10
       start_period: 60s
+    restart: unless-stopped
+    networks:
+      - storelab
+
+  # Redis: shared storage for Prometheus metrics. Internal only, not published to the host.
+  redis:
+    image: redis:8-alpine
+    # In-memory only: metrics are runtime data and need no disk persistence.
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     restart: unless-stopped
     networks:
       - storelab

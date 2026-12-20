@@ -17,8 +17,8 @@ FROM php:${PHP_VERSION}-fpm-alpine AS base
 COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
 
 # gd: image uploads/validation, pdo_mysql: database, intl/bcmath/zip: Laravel helpers & Composer,
-# opcache: production performance, fcgi: PHP-FPM health check.
-RUN install-php-extensions bcmath gd intl opcache pdo_mysql zip \
+# opcache: production performance, redis: Prometheus metrics storage, fcgi: PHP-FPM health check.
+RUN install-php-extensions bcmath gd intl opcache pdo_mysql redis zip \
     && apk add --no-cache fcgi
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
