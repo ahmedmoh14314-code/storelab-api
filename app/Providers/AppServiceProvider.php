@@ -6,6 +6,9 @@ use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Prometheus\CollectorRegistry;
+use Prometheus\Storage\InMemory;
+use Prometheus\Storage\Redis as RedisAdapter;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -14,7 +17,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // One Prometheus registry per request, shared by the metrics middleware and /metrics.
+        $this->app->singleton(CollectorRegistry::class, function () {
+            $storage = config('metrics.storage') === 'memory'
+                ? new InMemory()
+                : new RedisAdapter([
+                    'host' => config('database.redis.default.host', 'redis'),
+                    'port' => (int) config('database.redis.default.port', 6379),
+                    'password' => config('database.redis.default.password'),
+                ]);
+
+            return new CollectorRegistry($storage);
+        });
     }
 
     /**

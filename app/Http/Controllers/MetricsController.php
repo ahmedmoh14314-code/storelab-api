@@ -4,21 +4,13 @@ namespace App\Http\Controllers;
 
 use Prometheus\CollectorRegistry;
 use Prometheus\RenderTextFormat;
-use Prometheus\Storage\Redis as RedisAdapter;
 
 class MetricsController extends Controller
 {
-    public function index()
+    public function index(CollectorRegistry $registry)
     {
-        $registry = new CollectorRegistry(
-            new RedisAdapter([
-                'host' => config('database.redis.default.host', 'redis'),
-                'port' => (int) config('database.redis.default.port', 6379),
-            ])
-        );
-
         $gauge = $registry->getOrRegisterGauge(
-            'storelab',
+            config('metrics.namespace'),
             'metrics_up',
             'StoreLab metrics endpoint status'
         );
