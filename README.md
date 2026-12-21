@@ -34,6 +34,14 @@ The academic goal of this project is to take the API from code to a production-l
 | Monitoring  | Prometheus, Grafana, Redis (metrics storage)    |
 | Testing     | PHPUnit                                         |
 
+## System Architecture
+
+<p align="center">
+  <img src="docs/architecture/storelab-architecture.svg" alt="StoreLab API system architecture: application, monitoring and CI/CD layers" width="100%">
+</p>
+
+Client requests pass through Nginx to Laravel, which stores data in MySQL and request metrics in Redis; Prometheus scrapes `/metrics` every 15 seconds and Grafana visualizes the results. GitHub Actions builds, tests and packages the Docker images on every push, while the system itself runs locally with Docker Compose.
+
 ## How It Works
 
 ### Docker — Packaging
