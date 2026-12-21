@@ -1,123 +1,172 @@
 # StoreLab API
 
-A small e-commerce REST API built with Laravel 13 and MySQL.
+**From Code to Production — Deploy, Test & Monitor**
 
-It covers the core of an online store: token authentication, a product catalogue with admin permissions, a cart, and a checkout that checks stock and updates inventory inside a database transaction. The React storefront and admin panel live in [storelab-frontend](https://github.com/ahmedmoh14314-code/storelab-frontend).
+[![CI](https://github.com/ahmedmoh14314-code/storelab-api/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmedmoh14314-code/storelab-api/actions/workflows/ci.yml)
+![PHP](https://img.shields.io/badge/PHP-8.4-777BB4?logo=php&logoColor=white)
+![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
-## Features
+|                |                                             |
+| -------------- | ------------------------------------------- |
+| **Developer**  | Ahmed Mohamed Ahmed Abdelfattah Abouelmagd  |
+| **Student ID** | 20232022064                                 |
+| **University** | Nişantaşı University — Software Engineering |
+| **Course**     | ESOF401 — Software Deployment & Maintenance |
 
-- **Authentication:** Registration, login, logout, and password reset using Laravel Sanctum.
-- **Products & Categories:** Browse products and manage the catalog, including product image uploads, with admin permissions.
-- **Demo data:** A seeder that fills the store with 36 products, 8 categories and demo accounts.
-- **Shopping Cart:** Add, update, and remove products from the cart.
-- **Checkout:** Stock validation, order creation, and inventory updates using database transactions.
-- **Orders:** Customers can track their orders, while admins can manage order statuses.
-- **Testing:** Feature tests covering checkout, inventory, permissions, and password resets.
+## About
+
+StoreLab API is a Laravel REST API for a small online store. It provides authentication, products and categories, a shopping cart, checkout with stock control, and order tracking.
+
+The academic goal of this project is to take the API from code to a production-like environment by applying three practices:
+
+- **Packaging** — the whole system runs in Docker containers.
+- **CI/CD** — GitHub Actions builds, tests and packages every change.
+- **Monitoring** — Prometheus collects API metrics and Grafana shows them on a dashboard.
 
 ## Tech Stack
 
-PHP 8.4.1+ · Laravel 13 · MySQL · Laravel Sanctum · PHPUnit
+| Area        | Tools                                           |
+| ----------- | ----------------------------------------------- |
+| Application | PHP 8.4, Laravel 13, Laravel Sanctum, MySQL 8.4 |
+| Packaging   | Docker, Docker Compose, Nginx, PHP-FPM          |
+| CI/CD       | GitHub Actions                                  |
+| Monitoring  | Prometheus, Grafana, Redis (metrics storage)    |
+| Testing     | PHPUnit                                         |
+
+## How It Works
+
+### Docker — Packaging
+
+The whole system runs in Docker Compose: six services start with one command, and a seventh runs the tests on demand.
+
+| Service      | What it does                                                           |
+| ------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| فع           | `web`                                                                  | Nginx. Receives all HTTP requests on port 8080 and serves product images. |
+| `app`        | Laravel on PHP-FPM. Runs database migrations automatically on start.   |
+| `mysql`      | Stores application data. Separate databases for the app and for tests. |
+| `redis`      | Keeps request metrics in memory, shared by all PHP workers.            |
+| `prometheus` | Collects metrics from the API.                                         |
+| `grafana`    | Shows the monitoring dashboard.                                        |
+| `test`       | Runs PHPUnit on demand against the isolated test database.             |
+
+![Docker Compose services running](docs/screenshots/docker-compose-ps.png)
+_All services running and healthy (`docker compose ps`)._
+
+### Prometheus — Metrics
+
+The API records two metrics for every `/api` request and publishes them at `/metrics`:
+
+- `storelab_http_requests_total` — request count by method, route and status
+- `storelab_http_request_duration_seconds` — response time
+
+Prometheus reads this endpoint every 15 seconds.
+
+![Prometheus target](docs/screenshots/prometheus-targets.png)
+_Prometheus scraping the StoreLab API — target is UP._
+
+### Grafana — Dashboard
+
+Grafana turns the Prometheus data into a dashboard: API status, total requests, error rate, and response time (average and p95). The data source and dashboard load automatically from files, with no manual setup.
+
+![Grafana dashboard](docs/screenshots/grafana-dashboard.png)
+_The StoreLab API dashboard in Grafana._
+
+### GitHub Actions — CI/CD
+
+The [CI workflow](.github/workflows/ci.yml) runs on every push and pull request to `main`:
+
+| Stage       | What happens                                               |
+| ----------- | ---------------------------------------------------------- |
+| **Build**   | Builds the Docker test image.                              |
+| **Test**    | Starts MySQL with temporary credentials and runs PHPUnit.  |
+| **Package** | Builds the final Laravel (`app`) and Nginx (`web`) images. |
+
+The system runs locally with Docker Compose; the pipeline does not deploy to an external server.
+
+![GitHub Actions pipeline](docs/screenshots/github-actions.png)
+_A successful pipeline run: Build → Test → Package._
+
+### Logging
+
+Checkout events are written to the container logs at `INFO` (order placed), `WARNING` (checkout rejected) and `ERROR` (unexpected failure) levels. View them with `docker compose logs -f app`.
 
 ## Getting Started
 
-1. Clone the repository and run `composer install`.
-2. Copy `.env.example` to `.env` and generate the key:
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
-   The example file uses **SQLite**, so no database server is needed. To use MySQL instead, set the `DB_*` values in `.env`.
-3. Create the tables and load the demo store (accounts, categories, products and images):
-   ```bash
-   php artisan migrate --seed
-   php artisan storage:link
-   ```
-4. Start the server with `php artisan serve`.
+**Requirements:** Docker Desktop and Git. PHP and MySQL are not needed on your machine.
+The commands below are for Windows PowerShell.
 
-The API runs locally at `http://127.0.0.1:8000/api`.
+### 1. Clone the project
 
-Protected endpoints require a Bearer token.
+```powershell
+git clone https://github.com/ahmedmoh14314-code/storelab-api.git
+cd storelab-api
+```
 
-## Running with Docker
+### 2. Create the environment files
 
-The Docker setup runs StoreLab with **Nginx → PHP-FPM 8.4 → MySQL 8.4**. It needs only Docker Desktop
-(no local PHP or MySQL).
+```powershell
+Copy-Item .env.docker.example .env.docker
+Copy-Item .env.docker.db.example .env.docker.db
+Copy-Item .env.docker.grafana.example .env.docker.grafana
+```
 
-| Service | Role |
-| --- | --- |
-| `web` | Nginx, published at `http://localhost:8080` |
-| `app` | Laravel on PHP-FPM (production dependencies, OPcache) |
-| `mysql` | MySQL 8.4, internal only, data kept in the `mysql-data` volume |
-| `test` | PHPUnit runner, started only on demand |
+These files are ignored by Git, so your secrets stay on your machine.
 
-1. Create the two Docker environment files and fill in the secrets (both are git-ignored):
-   ```bash
-   cp .env.docker.example .env.docker          # Laravel settings (app and test only)
-   cp .env.docker.db.example .env.docker.db    # database credentials (the only file MySQL receives)
-   docker compose build app
-   docker compose run --rm --no-deps app php artisan key:generate --show   # paste into APP_KEY in .env.docker
-   ```
-   In `.env.docker.db`, replace both `change-me` passwords with letters and digits only.
-2. Start the stack. Pending migrations run automatically:
-   ```bash
-   docker compose up -d --build --wait
-   ```
-3. Load the demo store (safe to repeat):
-   ```bash
-   docker compose exec app php artisan db:seed --force
-   ```
+| File                  | What to change                                                   |
+| --------------------- | ---------------------------------------------------------------- |
+| `.env.docker`         | `APP_KEY` (see step 3)                                           |
+| `.env.docker.db`      | Replace both `change-me` passwords. Use letters and digits only. |
+| `.env.docker.grafana` | Set your Grafana admin password.                                 |
 
-The API is at `http://localhost:8080/api`, and the health check is at `http://localhost:8080/up`.
+### 3. Generate the Laravel key
 
-| Task | Command |
-| --- | --- |
-| Status | `docker compose ps` |
-| Logs | `docker compose logs -f app web` |
-| Artisan | `docker compose exec app php artisan <command>` |
-| Tests | `docker compose --profile test run --rm test` |
-| Stop (keeps data) | `docker compose down` |
+```powershell
+docker compose build app
+docker compose run --rm --no-deps app php artisan key:generate --show
+```
 
-On first start MySQL creates two databases, each with its own user: `storelab` for the app and
-`storelab_test` for tests. The test runner refuses to run against the app database.
-`docker compose down -v` **deletes** the database and uploaded images.
+Copy the printed value (it starts with `base64:`) into `APP_KEY=` in `.env.docker`.
 
-`AUTO_MIGRATE=true` suits this single-container setup. When several app containers run at once,
-set it to `false` and run `php artisan migrate --force` once per release, after taking a database backup.
+### 4. Start the system
 
-### Demo accounts
+```powershell
+docker compose up -d --build --wait
+docker compose exec app php artisan db:seed --force
+```
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Admin | `admin@storelab.test` | `password` |
-| Customer | `customer@storelab.test` | `password` |
+The second command loads demo products, categories and accounts. It is safe to run again.
 
-### Demo data
+## Local Services
 
-`php artisan migrate --seed` runs `CatalogSeeder`, which loads 36 products in 8 categories from
-`database/seeders/data/catalog.json` and copies their photos from `database/seeders/data/products/`
-to the public disk. The seeder can be run again safely; it updates existing products instead of duplicating them.
+| Service      | URL                           |
+| ------------ | ----------------------------- |
+| API          | http://localhost:8080/api     |
+| Health check | http://localhost:8080/up      |
+| Metrics      | http://localhost:8080/metrics |
+| Prometheus   | http://localhost:9090         |
+| Grafana      | http://localhost:3000         |
 
-### Product images
+Log in to Grafana with the values from `.env.docker.grafana`. The StoreLab dashboard opens as the home page.
 
-Admins can upload a product image (`image`: jpg, jpeg, png or webp, max 2 MB) when creating or updating a product.
-The file is stored on the `public` disk and every product response includes an `image_url`.
+## Running Tests
 
-## Frontend
+```powershell
+docker compose --profile test run --rm --build test
+```
 
-The storefront and admin panel for this API live in a separate React app:
-**[storelab-frontend](https://github.com/ahmedmoh14314-code/storelab-frontend)**.
-Run this API first, then follow the frontend README.
+Tests run against the separate `storelab_test` database. The test runner refuses to use the application database.
 
-## Testing
+## Useful Commands
 
-The project includes PHPUnit feature tests using a separate MySQL test database.
+| Task              | Command                      |
+| ----------------- | ---------------------------- |
+| Container status  | `docker compose ps`          |
+| Application logs  | `docker compose logs -f app` |
+| Stop (keeps data) | `docker compose down`        |
 
-Configure `.env.testing` with an isolated `storelab_test` database before running:
+> `docker compose down -v` deletes the database, uploaded images and monitoring data.
 
-`php artisan test`
+## Related
 
-## Project Status
-
-StoreLab is a learning project focused on backend development, not a production-ready e-commerce platform.
-
-The current version covers the core API without online payments. The React frontend is available in [storelab-frontend](https://github.com/ahmedmoh14314-code/storelab-frontend).
+The React storefront and admin panel live in [storelab-frontend](https://github.com/ahmedmoh14314-code/storelab-frontend).
