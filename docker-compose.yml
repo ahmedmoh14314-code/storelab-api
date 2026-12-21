@@ -34,6 +34,8 @@ services:
       REDIS_CLIENT: phpredis
       REDIS_HOST: redis
       REDIS_PORT: "6379"
+      # One JSON object per log line, so Loki can filter by level.
+      LOG_STDERR_FORMATTER: Monolog\Formatter\JsonFormatter
     volumes:
       - storage-public:/var/www/html/storage/app/public
     depends_on:
@@ -117,6 +119,32 @@ services:
       - grafana-data:/var/lib/grafana
     depends_on:
       - prometheus
+      - loki
+    restart: unless-stopped
+    networks:
+      - storelab
+
+  # Grafana Loki: log storage, queried from Grafana. Internal only.
+  loki:
+    image: grafana/loki:latest
+    command: ["-config.file=/etc/loki/loki.yml"]
+    volumes:
+      - ./monitoring/loki/loki.yml:/etc/loki/loki.yml:ro
+      - loki-data:/loki
+    restart: unless-stopped
+    networks:
+      - storelab
+
+  # Grafana Alloy: collects the logs of the StoreLab containers and pushes them to Loki.
+  alloy:
+    image: grafana/alloy:latest
+    command: ["run", "--storage.path=/var/lib/alloy/data", "/etc/alloy/config.alloy"]
+    volumes:
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      # Read-only access to the Docker API to discover containers and read their logs.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      - loki
     restart: unless-stopped
     networks:
       - storelab
@@ -153,6 +181,7 @@ volumes:
   storage-public:
   prometheus-data:
   grafana-data:
+  loki-data:
 
 networks:
   storelab:

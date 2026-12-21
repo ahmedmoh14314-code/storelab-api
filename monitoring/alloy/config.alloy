@@ -1,0 +1,53 @@
+// Grafana Alloy: reads the logs of the StoreLab containers and sends them to Loki.
+
+// Find running containers through the Docker socket (mounted read-only).
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+// Keep only this Compose project and label each log line with its service name.
+discovery.relabel "storelab" {
+  targets = []
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+    regex         = "storelab"
+    action        = "keep"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+}
+
+loki.source.docker "containers" {
+  host           = "unix:///var/run/docker.sock"
+  targets        = discovery.docker.containers.targets
+  relabel_rules  = discovery.relabel.storelab.rules
+  labels         = { project = "storelab", student_id = "20232022064" }
+  forward_to     = [loki.process.levels.receiver]
+}
+
+// Laravel writes JSON logs: read "level_name" (INFO, WARNING, ERROR) into a "level" label.
+loki.process "levels" {
+  stage.match {
+    selector = "{service=\"app\"}"
+
+    stage.json {
+      expressions = { level = "level_name" }
+    }
+
+    stage.labels {
+      values = { level = "" }
+    }
+  }
+
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
