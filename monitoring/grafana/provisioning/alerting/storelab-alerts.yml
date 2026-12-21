@@ -1,0 +1,47 @@
+# Alert rule: fires when more than 25% of API requests fail (4xx or 5xx) for 1 minute.
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: storelab-api
+    folder: StoreLab
+    interval: 1m
+    rules:
+      - uid: storelab-high-error-rate
+        title: High API error rate
+        condition: C
+        for: 1m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+        annotations:
+          summary: More than 25% of StoreLab API requests are failing.
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: sum(rate(storelab_http_requests_total{status=~"4..|5.."}[5m])) / sum(rate(storelab_http_requests_total[5m]))
+              instant: true
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: reduce
+              expression: A
+              reducer: last
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 0.25
