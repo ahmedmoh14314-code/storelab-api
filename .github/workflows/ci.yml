@@ -23,7 +23,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      # compose.yaml requires both env files to exist; build needs no real secrets.
+      # docker-compose.yml requires both env files to exist; build needs no real secrets.
       - name: Prepare env files from examples
         run: |
           cp .env.docker.example .env.docker
@@ -105,6 +105,10 @@ jobs:
     runs-on: ubuntu-latest
     needs: test
     timeout-minutes: 20
+    # packages: write lets the built-in GITHUB_TOKEN push images to GitHub Container Registry.
+    permissions:
+      contents: read
+      packages: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -121,3 +125,19 @@ jobs:
         run: |
           docker image inspect storelab-app:local --format 'storelab-app:local {{.Size}} bytes'
           docker image inspect storelab-web:local --format 'storelab-web:local {{.Size}} bytes'
+
+      # Only pushes from main publish images; pull requests just build and verify them.
+      - name: Log in to GitHub Container Registry
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Push images to GitHub Container Registry
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          for image in storelab-app storelab-web; do
+            for tag in latest "${GITHUB_SHA::7}"; do
+              docker tag "${image}:local" "ghcr.io/${owner}/${image}:${tag}"
+              docker push "ghcr.io/${owner}/${image}:${tag}"
+            done
+          done
