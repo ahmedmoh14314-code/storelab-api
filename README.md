@@ -40,15 +40,15 @@ The academic goal of this project is to take the API from code to a production-l
 
 The whole system runs in Docker Compose: six services start with one command, and a seventh runs the tests on demand.
 
-| Service      | What it does                                                           |
-| ------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| فع           | `web`                                                                  | Nginx. Receives all HTTP requests on port 8080 and serves product images. |
-| `app`        | Laravel on PHP-FPM. Runs database migrations automatically on start.   |
-| `mysql`      | Stores application data. Separate databases for the app and for tests. |
-| `redis`      | Keeps request metrics in memory, shared by all PHP workers.            |
-| `prometheus` | Collects metrics from the API.                                         |
-| `grafana`    | Shows the monitoring dashboard.                                        |
-| `test`       | Runs PHPUnit on demand against the isolated test database.             |
+| Service      | What it does                                                              |
+| ------------ | ------------------------------------------------------------------------- |
+| `web`        | Nginx. Receives all HTTP requests on port 8080 and serves product images. |
+| `app`        | Laravel on PHP-FPM. Runs database migrations automatically on start.      |
+| `mysql`      | Stores application data. Separate databases for the app and for tests.    |
+| `redis`      | Keeps request metrics in memory, shared by all PHP workers.               |
+| `prometheus` | Collects metrics from the API.                                            |
+| `grafana`    | Shows the monitoring dashboard.                                           |
+| `test`       | Runs PHPUnit on demand against the isolated test database.                |
 
 ![Docker Compose services running](docs/screenshots/docker-compose-ps.png)
 _All services running and healthy (`docker compose ps`)._
