@@ -4,8 +4,13 @@ namespace Tests\Feature;
 
 use App\Models\Product;
 use App\Models\User;
+use App\Services\Orders\CheckoutService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Exceptions;
+use Illuminate\Support\Facades\Log;
 use Laravel\Sanctum\Sanctum;
+use Mockery\MockInterface;
+use RuntimeException;
 use Tests\TestCase;
 
 class CheckoutTest extends TestCase
@@ -207,5 +212,41 @@ class CheckoutTest extends TestCase
             'id' => $product->id,
             'stock_quantity' => 1,
         ]);
+    }
+
+    public function test_unexpected_checkout_failure_is_logged_and_reported(): void
+    {
+        Log::spy();
+        Exceptions::fake();
+
+        // Simulate an unexpected failure inside the checkout service
+        $this->mock(CheckoutService::class, function (MockInterface $mock) {
+            $mock->shouldReceive('checkout')
+                ->once()
+                ->andThrow(new RuntimeException('Simulated checkout failure.'));
+        });
+
+        Sanctum::actingAs(User::factory()->create());
+
+        // The exception reaches Laravel's handler and becomes a normal 500 response
+        $this->postJson('/api/checkout', [
+            'shipping_name' => 'StoreLab Test',
+            'shipping_phone' => '0500000000',
+            'shipping_address' => 'Local test address',
+        ])->assertStatus(500);
+
+        // The controller logs the failure at ERROR level
+        Log::shouldHaveReceived('error')
+            ->once()
+            ->with('Checkout failed unexpectedly.', [
+                'exception_type' => RuntimeException::class,
+            ]);
+
+        // The exception is re-thrown and reported, not silently swallowed
+        Exceptions::assertReported(
+            fn (RuntimeException $e) => $e->getMessage() === 'Simulated checkout failure.'
+        );
+
+        $this->assertDatabaseCount('orders', 0);
     }
 }
