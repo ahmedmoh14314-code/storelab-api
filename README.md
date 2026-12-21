@@ -32,6 +32,7 @@ The academic goal of this project is to take the API from code to a production-l
 | Packaging   | Docker, Docker Compose, Nginx, PHP-FPM          |
 | CI/CD       | GitHub Actions                                  |
 | Monitoring  | Prometheus, Grafana, Redis (metrics storage)    |
+| Logging     | Grafana Loki, Grafana Alloy                     |
 | Testing     | PHPUnit                                         |
 
 ## System Architecture
@@ -46,7 +47,7 @@ Client requests pass through Nginx to Laravel, which stores data in MySQL and re
 
 ### Docker — Packaging
 
-The whole system runs in Docker Compose: six services start with one command, and a seventh runs the tests on demand.
+The whole system runs in Docker Compose: eight services start with one command, and a ninth runs the tests on demand.
 
 | Service      | What it does                                                              |
 | ------------ | ------------------------------------------------------------------------- |
@@ -55,7 +56,9 @@ The whole system runs in Docker Compose: six services start with one command, an
 | `mysql`      | Stores application data. Separate databases for the app and for tests.    |
 | `redis`      | Keeps request metrics in memory, shared by all PHP workers.               |
 | `prometheus` | Collects metrics from the API.                                            |
-| `grafana`    | Shows the monitoring dashboard.                                           |
+| `grafana`    | Shows the monitoring dashboard and the alert rule.                        |
+| `loki`       | Stores the application logs.                                              |
+| `alloy`      | Collects the container logs and sends them to Loki.                       |
 | `test`       | Runs PHPUnit on demand against the isolated test database.                |
 
 ![Docker Compose services running](docs/screenshots/docker-compose-ps.png)
@@ -97,7 +100,7 @@ _A successful pipeline run: Build → Test → Package._
 
 ### Logging
 
-Checkout events are written to the container logs at `INFO` (order placed), `WARNING` (checkout rejected) and `ERROR` (unexpected failure) levels. View them with `docker compose logs -f app`.
+Laravel writes JSON logs. Checkout events use `INFO` (order placed), `WARNING` (checkout rejected) and `ERROR` (unexpected failure). Grafana Alloy sends the container logs to Loki, and Grafana can search them and filter by level, for example `{service="app", level="ERROR"}`. They are also visible with `docker compose logs -f app`.
 
 ## Getting Started
 
